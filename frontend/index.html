@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMARTGROW – Smart Irrigation System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+      <div>
+        <div class="brand-title">SMARTGROW</div>
+        <div class="brand-subtitle">Smart Irrigation</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-page="dashboard">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" data-page="sensors">
+        <i class="fa-solid fa-microchip"></i>
+        <span>Live Sensors</span>
+      </a>
+      <a class="nav-item" data-page="weather">
+        <i class="fa-solid fa-cloud-sun-rain"></i>
+        <span>Weather</span>
+      </a>
+      <a class="nav-item" data-page="fuzzy">
+        <i class="fa-solid fa-brain"></i>
+        <span>AI / Fuzzy Logic</span>
+      </a>
+      <a class="nav-item" data-page="irrigation">
+        <i class="fa-solid fa-faucet-drip"></i>
+        <span>Irrigation</span>
+      </a>
+      <a class="nav-item" data-page="zones">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Zones</span>
+      </a>
+      <a class="nav-item" data-page="analytics">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Analytics</span>
+      </a>
+      <a class="nav-item" data-page="alerts">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Alerts</span>
+        <span class="nav-badge" id="alertCountBadge">0</span>
+      </a>
+      <a class="nav-item" data-page="settings">
+        <i class="fa-solid fa-gear"></i>
+        <span>Settings</span>
+      </a>
+      <a class="nav-item" data-page="about">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>About</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div><i class="fa-solid fa-seedling"></i> SmartGrow v2.4</div>
+      <div style="font-size: 11px; opacity: 0.8;">AWS Cloud</div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="menuToggleBtn">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="header-title-box">
+          <h1>SMARTGROW</h1>
+          <p>Autonomous Precision Irrigation & Soil Intelligence</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Live System Status Pills (Actual health checks) -->
+        <div class="system-status-pills">
+          <!-- MongoDB Atlas Status -->
+          <div class="status-pill status-disconnected" id="dbStatusPill" title="MongoDB Atlas AWS Connection">
+            <span class="status-dot"></span>
+            <span id="dbStatusText">Atlas: Checking...</span>
+          </div>
+
+          <!-- Weather Status -->
+          <div class="status-pill status-connected" id="weatherStatusPill" title="OpenWeatherMap Service">
+            <span class="status-dot"></span>
+            <span id="weatherStatusText">Weather: Live</span>
+          </div>
+
+          <!-- Demo / Real Sensor Mode Indicator & Switcher -->
+          <div class="status-pill status-demo" id="demoModePill" onclick="toggleDemoMode()" title="Click to toggle Demo/Real sensor mode">
+            <span class="status-dot"></span>
+            <span id="demoModeText">DEMO MODE</span>
+          </div>
+        </div>
+
+        <!-- User Profile -->
+        <div class="user-profile">
+          <div class="avatar">K</div>
+          <div class="user-info">
+            <div class="user-name">Field Operator</div>
+            <div class="user-role">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+
+      <!-- ================= 1. DASHBOARD PAGE ================= -->
+      <section class="page-view active" id="page-dashboard">
+        
+        <!-- Visual Pipeline Section (Section 47) -->
+        <div class="pipeline-section">
+          <div class="pipeline-title">
+            <i class="fa-solid fa-network-wired" style="color: var(--primary-green);"></i>
+            SmartGrow Autonomous Decision Pipeline
+          </div>
+          <div class="pipeline-flow">
+            <div class="pipeline-step">
+              <div class="step-icon step-farm"><i class="fa-solid fa-wheat-awn"></i></div>
+              <div class="step-label">Smart Farm</div>
+              <div class="step-sub">3 Crop Zones</div>
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="pipeline-step">
+              <div class="step-icon step-sensors"><i class="fa-solid fa-microchip"></i></div>
+              <div class="step-label">IoT Sensors</div>
+              <div class="step-sub">7 Telemetries</div>
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="pipeline-step">
+              <div class="step-icon step-atlas"><i class="fa-solid fa-database"></i></div>
+              <div class="step-label">MongoDB Atlas</div>
+              <div class="step-sub">AWS Cloud DB</div>
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="pipeline-step">
+              <div class="step-icon step-weather"><i class="fa-solid fa-cloud-sun-rain"></i></div>
+              <div class="step-label">Weather Forecast</div>
+              <div class="step-sub">Precipitation API</div>
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="pipeline-step">
+              <div class="step-icon step-fuzzy"><i class="fa-solid fa-brain"></i></div>
+              <div class="step-label">Fuzzy AI Engine</div>
+              <div class="step-sub">scikit-fuzzy</div>
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="pipeline-step">
+              <div class="step-icon step-levels"><i class="fa-solid fa-sliders"></i></div>
+              <div class="step-label">Irrigation Level</div>
+              <div class="step-sub">LOW / MED / HIGH</div>
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="pipeline-step">
+              <div class="step-icon step-decision"><i class="fa-solid fa-clipboard-check"></i></div>
+              <div class="step-label">Decision & Safety</div>
+              <div class="step-sub">Tank & Rain Interlock</div>
+            </div>
+            <div class="pipeline-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="pipeline-step">
+              <div class="step-icon step-pump"><i class="fa-solid fa-faucet-drip"></i></div>
+              <div class="step-label">Smart Pump</div>
+              <div class="step-sub">Precise Dosing</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Main Metric Cards (Section 25) -->
+        <div class="metrics-grid">
+          <!-- Soil Moisture -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Soil Moisture</span>
+              <div class="metric-icon-box icon-soil"><i class="fa-solid fa-droplet"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="cardSoilMoisture">42</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div>
+              <span class="metric-status-badge badge-enough" id="cardSoilStatus">ENOUGH</span>
+            </div>
+          </div>
+
+          <!-- Temperature -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Temperature</span>
+              <div class="metric-icon-box icon-temp"><i class="fa-solid fa-temperature-three-quarters"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="cardTemperature">31.0</span>
+              <span class="metric-unit">°C</span>
+            </div>
+            <div>
+              <span class="metric-status-badge badge-high" id="cardTempStatus">HIGH</span>
+            </div>
+          </div>
+
+          <!-- Humidity -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Humidity</span>
+              <div class="metric-icon-box icon-humidity"><i class="fa-solid fa-water"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="cardHumidity">55</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div>
+              <span class="metric-status-badge badge-normal" id="cardHumStatus">NORMAL</span>
+            </div>
+          </div>
+
+          <!-- Water Tank -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Water Tank</span>
+              <div class="metric-icon-box icon-tank"><i class="fa-solid fa-database"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="cardWaterTank">78</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div>
+              <span class="metric-status-badge badge-good" id="cardTankStatus">GOOD</span>
+            </div>
+          </div>
+
+          <!-- Rain Probability -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Rain Probability</span>
+              <div class="metric-icon-box icon-rain"><i class="fa-solid fa-cloud-rain"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="cardRainProb">10</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div>
+              <span class="metric-status-badge badge-low" id="cardRainStatus">LOW</span>
+            </div>
+          </div>
+
+          <!-- Irrigation Requirement -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">Irrigation Need</span>
+              <div class="metric-icon-box icon-irrigation"><i class="fa-solid fa-faucet-drip"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="cardIrrigationLevel">MEDIUM</span>
+            </div>
+            <div>
+              <span class="metric-status-badge badge-medium" id="cardScoreBadge">SCORE: 58</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Large AI Irrigation Recommendation Card (Section 26 & 27) -->
+        <div class="ai-recommendation-card">
+          <div class="ai-card-header">
+            <div class="ai-card-title-box">
+              <div class="brand-icon" style="background: linear-gradient(135deg, var(--ai-purple), #6366f1);">
+                <i class="fa-solid fa-brain"></i>
+              </div>
+              <div>
+                <h2 style="font-size: 18px; font-weight: 800;">AI IRRIGATION RECOMMENDATION</h2>
+                <p style="font-size: 12px; color: var(--secondary-text);">Mamdani Fuzzy Inference Engine + Live Weather Forecast</p>
+              </div>
+            </div>
+            <span class="ai-chip"><i class="fa-solid fa-microchip"></i> scikit-fuzzy powered</span>
+          </div>
+
+          <div class="ai-grid">
+            <!-- Main AI Status & Gauge -->
+            <div class="ai-main-status-box">
+              <div class="ai-level-display">
+                <div class="ai-level-badge level-medium" id="aiLevelBadge">MEDIUM</div>
+                <div class="ai-score-box">
+                  Fuzzy Score:
+                  <div class="ai-score-num"><span id="aiScoreNum">58</span> <span style="font-size: 14px; font-weight: normal; color: var(--secondary-text);">/ 100</span></div>
+                </div>
+              </div>
+
+              <!-- Segmented Gauge Visualization (Section 27) -->
+              <div class="gauge-container">
+                <div class="gauge-labels">
+                  <span>LOW (0-40)</span>
+                  <span>MEDIUM (30-70)</span>
+                  <span>HIGH (60-100)</span>
+                </div>
+                <div class="gauge-track">
+                  <div class="gauge-segment seg-low"></div>
+                  <div class="gauge-segment seg-med"></div>
+                  <div class="gauge-segment seg-high"></div>
+                  <div class="gauge-needle" id="gaugeNeedle" style="left: 58%;"></div>
+                </div>
+              </div>
+
+              <div class="ai-reason-text" id="aiReasonText">
+                Soil moisture is below the preferred level and significant rainfall is not expected.
+              </div>
+
+              <div class="ai-actions">
+                <button class="btn btn-primary" onclick="quickStartRecommended()"><i class="fa-solid fa-play"></i> START IRRIGATION</button>
+                <button class="btn btn-outline" onclick="navigateToPage('fuzzy')"><i class="fa-solid fa-magnifying-glass"></i> VIEW DETAILS</button>
+              </div>
+            </div>
+
+            <!-- AI Telemetry Details -->
+            <div class="ai-details-list">
+              <div class="detail-row">
+                <span class="detail-label"><i class="fa-solid fa-droplet" style="color: #b45309;"></i> Soil Moisture:</span>
+                <span class="detail-val" id="aiMoistureVal">42%</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label"><i class="fa-solid fa-shield-halved" style="color: var(--primary-green);"></i> Moisture Status:</span>
+                <span class="detail-val" id="aiMoistureStatus">ENOUGH</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label"><i class="fa-solid fa-cloud-rain" style="color: var(--water-blue);"></i> Rain Probability:</span>
+                <span class="detail-val" id="aiRainProb">10%</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label"><i class="fa-solid fa-cloud-showers-heavy" style="color: #4338ca;"></i> Expected Rainfall:</span>
+                <span class="detail-val" id="aiExpRain">0.0 mm</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label"><i class="fa-solid fa-stopwatch" style="color: var(--warning-orange);"></i> Recommended Duration:</span>
+                <span class="detail-val" id="aiDuration">8 minutes</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label"><i class="fa-solid fa-flag" style="color: var(--ai-purple);"></i> Priority:</span>
+                <span class="detail-val" id="aiPriority">MEDIUM</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two column section: Zone Status and Recent Sensors -->
+        <div class="two-col-grid">
+          <!-- Zone Quick View -->
+          <div class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-layer-group" style="color: var(--primary-green);"></i> Zone Quick Status</span>
+              <button class="btn btn-outline btn-sm" onclick="navigateToPage('irrigation')">Manage All</button>
+            </div>
+            <div id="dashboardZonesContainer" style="display: flex; flex-direction: column; gap: 12px;">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Live IoT Sensor Readings Table -->
+          <div class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-microchip" style="color: var(--water-blue);"></i> Real-Time Telemetry Stream</span>
+              <span style="font-size: 11px; color: var(--secondary-text);" id="telemetryStreamTimestamp">Live</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sensor</th>
+                  <th>Value</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="telemetryStreamBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 2. LIVE SENSORS PAGE ================= -->
+      <section class="page-view" id="page-sensors">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Live IoT Sensors</h2>
+            <p class="page-description">Real-time agricultural sensor array telemetry stored in MongoDB Atlas</p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <span class="status-pill status-real" id="sensorsModeBadge">REAL SENSOR DATA</span>
+            <button class="btn btn-outline btn-sm" onclick="fetchSensorData()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+        </div>
+
+        <!-- 7 Supported IoT Sensors Grid (Section 6 & 28) -->
+        <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <!-- 1. Soil Moisture -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">1. Soil Moisture</span>
+              <div class="metric-icon-box icon-soil"><i class="fa-solid fa-droplet"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="sensSoilMoisture">42.0</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div style="font-size: 11px; color: var(--secondary-text); margin-top: 6px;">Status: <span id="sensSoilStatus" style="font-weight: 700;">ENOUGH</span></div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Capacitive V2.0</div>
+          </div>
+
+          <!-- 2. Temperature -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">2. Soil/Air Temp</span>
+              <div class="metric-icon-box icon-temp"><i class="fa-solid fa-temperature-high"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="sensTemperature">31.0</span>
+              <span class="metric-unit">°C</span>
+            </div>
+            <div style="font-size: 11px; color: var(--secondary-text); margin-top: 6px;">Status: <span id="sensTempStatus" style="font-weight: 700;">HIGH</span></div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">DHT22 / DS18B20</div>
+          </div>
+
+          <!-- 3. Humidity -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">3. Ambient Humidity</span>
+              <div class="metric-icon-box icon-humidity"><i class="fa-solid fa-water"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="sensHumidity">55.0</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div style="font-size: 11px; color: var(--secondary-text); margin-top: 6px;">Status: <span id="sensHumStatus" style="font-weight: 700;">NORMAL</span></div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">DHT22 Sensor</div>
+          </div>
+
+          <!-- 4. Rainfall -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">4. Rainfall Volume</span>
+              <div class="metric-icon-box icon-rain"><i class="fa-solid fa-cloud-showers-heavy"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="sensRainfall">0.0</span>
+              <span class="metric-unit">mm</span>
+            </div>
+            <div style="font-size: 11px; color: var(--secondary-text); margin-top: 6px;">Status: <span id="sensRainfallStatus" style="font-weight: 700;">DRY</span></div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Tipping Bucket Gauge</div>
+          </div>
+
+          <!-- 5. Rain Detection -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">5. Rain Detection</span>
+              <div class="metric-icon-box icon-rain"><i class="fa-solid fa-umbrella"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="sensRainDetected" style="font-size: 20px;">NO RAIN</span>
+            </div>
+            <div style="font-size: 11px; color: var(--secondary-text); margin-top: 6px;">Status: <span id="sensRainSensorStatus" style="font-weight: 700;">CLEAR</span></div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Optical/Resistive Plate</div>
+          </div>
+
+          <!-- 6. Water Tank Level -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">6. Water Tank Level</span>
+              <div class="metric-icon-box icon-tank"><i class="fa-solid fa-database"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="sensWaterLevel">78.0</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div style="font-size: 11px; color: var(--secondary-text); margin-top: 6px;">Status: <span id="sensWaterStatus" style="font-weight: 700; color: var(--primary-green);">GOOD (&gt;20%)</span></div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Ultrasonic HC-SR04</div>
+          </div>
+
+          <!-- 7. Light Intensity -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-label">7. Light Intensity</span>
+              <div class="metric-icon-box" style="background-color: #fef9c3; color: #a16207;"><i class="fa-solid fa-sun"></i></div>
+            </div>
+            <div class="metric-value-box">
+              <span class="metric-value" id="sensLightIntensity">650</span>
+              <span class="metric-unit">lux</span>
+            </div>
+            <div style="font-size: 11px; color: var(--secondary-text); margin-top: 6px;">Status: <span style="font-weight: 700;">MODERATE SUN</span></div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">BH1750 Ambient Lux</div>
+          </div>
+        </div>
+
+        <!-- Hardware Ingestion Simulator (Test POST /api/sensors directly from UI) -->
+        <div class="card">
+          <div class="card-title">
+            <span><i class="fa-solid fa-satellite-dish" style="color: var(--primary-green);"></i> IoT Hardware Simulator (POST /api/sensors)</span>
+            <span style="font-size: 12px; font-weight: normal; color: var(--secondary-text);">Send genuine hardware telemetry payloads</span>
+          </div>
+          <p style="font-size: 13px; color: var(--secondary-text); margin-bottom: 16px;">
+            Simulate an actual IoT microcontroller (e.g. ESP32, Raspberry Pi, Arduino) pushing sensor readings to <code>POST /api/sensors</code>. This switches the system status to <strong>REAL SENSOR DATA</strong>.
+          </p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label style="font-size: 12px; font-weight: 600;">Soil Moisture (%)</label>
+              <input type="number" id="simSoil" class="form-input" value="22" min="0" max="100" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+            </div>
+            <div>
+              <label style="font-size: 12px; font-weight: 600;">Temperature (°C)</label>
+              <input type="number" id="simTemp" class="form-input" value="36" min="-10" max="60" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+            </div>
+            <div>
+              <label style="font-size: 12px; font-weight: 600;">Humidity (%)</label>
+              <input type="number" id="simHum" class="form-input" value="40" min="0" max="100" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+            </div>
+            <div>
+              <label style="font-size: 12px; font-weight: 600;">Water Tank Level (%)</label>
+              <input type="number" id="simWater" class="form-input" value="75" min="0" max="100" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+            </div>
+            <div>
+              <label style="font-size: 12px; font-weight: 600;">Rainfall (mm)</label>
+              <input type="number" id="simRain" class="form-input" value="0.0" min="0" max="300" step="0.1" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+            </div>
+            <div>
+              <label style="font-size: 12px; font-weight: 600;">Light (Lux)</label>
+              <input type="number" id="simLux" class="form-input" value="720" min="0" max="100000" style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="submitHardwareSimulation()"><i class="fa-solid fa-paper-plane"></i> Transmit IoT Reading to API</button>
+          <span id="simSubmitFeedback" style="margin-left: 12px; font-size: 13px; font-weight: 600;"></span>
+        </div>
+      </section>
+
+      <!-- ================= 3. WEATHER PAGE ================= -->
+      <section class="page-view" id="page-weather">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Weather Intelligence & Forecast</h2>
+            <p class="page-description">OpenWeatherMap integration cached for 30 minutes to optimize API quotas</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="fetchWeatherData(true)"><i class="fa-solid fa-arrows-rotate"></i> Force Weather Refresh</button>
+        </div>
+
+        <!-- Rain Delay Advisory Banner (Section 29) -->
+        <div class="advisory-banner" id="rainAdvisoryBanner" style="display: none;">
+          <i class="fa-solid fa-cloud-showers-heavy" style="font-size: 20px; color: var(--water-blue);"></i>
+          <div>
+            <strong id="advisoryTitle">IRRIGATION MAY BE DELAYED</strong>
+            <p id="advisoryText" style="font-size: 12px; margin-top: 2px;">Rain probability is elevated. The fuzzy inference system will prioritize natural precipitation before initiating pump cycles.</p>
+          </div>
+        </div>
+
+        <!-- Weather Hero Card -->
+        <div class="weather-hero">
+          <div>
+            <div style="font-size: 14px; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px;"><i class="fa-solid fa-location-dot"></i> <span id="weatherLocationName">Bangalore, IN</span></div>
+            <div class="weather-hero-temp"><span id="weatherMainTemp">30.0</span>°C</div>
+            <div style="font-size: 18px; font-weight: 600;" id="weatherCondition">Partly Cloudy</div>
+            <div style="font-size: 12px; opacity: 0.8;" id="weatherUpdatedTime">Updated 5 min ago</div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; min-width: 260px;">
+            <div>
+              <div style="font-size: 12px; opacity: 0.8;">Rain Probability</div>
+              <div style="font-size: 20px; font-weight: 800;"><span id="weatherRainProb">10</span>%</div>
+            </div>
+            <div>
+              <div style="font-size: 12px; opacity: 0.8;">Expected Rain</div>
+              <div style="font-size: 20px; font-weight: 800;"><span id="weatherExpRain">0.0</span> mm</div>
+            </div>
+            <div>
+              <div style="font-size: 12px; opacity: 0.8;">Humidity</div>
+              <div style="font-size: 20px; font-weight: 800;"><span id="weatherHumidity">55</span>%</div>
+            </div>
+            <div>
+              <div style="font-size: 12px; opacity: 0.8;">Wind Speed</div>
+              <div style="font-size: 20px; font-weight: 800;"><span id="weatherWind">12.0</span> km/h</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-Day Forecast Grid (Section 29) -->
+        <div class="card">
+          <div class="card-title">
+            <span><i class="fa-solid fa-calendar-days" style="color: var(--water-blue);"></i> 5-Day Precision Agro-Weather Forecast</span>
+          </div>
+          <div class="forecast-grid" id="forecastCardsContainer">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. AI / FUZZY LOGIC PAGE ================= -->
+      <section class="page-view" id="page-fuzzy">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">FUZZY IRRIGATION INTELLIGENCE</h2>
+            <p class="page-description">Mamdani Fuzzy Logic Inference Engine built with <code>scikit-fuzzy</code></p>
+          </div>
+          <span class="status-pill status-connected"><i class="fa-solid fa-microchip"></i> Engine: Active</span>
+        </div>
+
+        <!-- Interactive Fuzzy Inference Simulator -->
+        <div class="card" style="border-left: 4px solid var(--ai-purple);">
+          <div class="card-title">
+            <span><i class="fa-solid fa-sliders" style="color: var(--ai-purple);"></i> Interactive Fuzzy Logic Decision Simulator</span>
+            <button class="btn btn-primary btn-sm" onclick="runCustomFuzzyTest()"><i class="fa-solid fa-bolt"></i> Evaluate Decision</button>
+          </div>
+          <p style="font-size: 13px; color: var(--secondary-text); margin-bottom: 16px;">
+            Adjust antecedent variables to observe real Mamdani fuzzy membership evaluation and centroid defuzzification into LOW, MEDIUM, or HIGH output.
+          </p>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;">
+                <span>Soil Moisture:</span>
+                <span id="sliderValSoil">42%</span>
+              </div>
+              <input type="range" id="sliderSoil" min="0" max="100" value="42" style="width: 100%;" oninput="updateSliderLabels()">
+              <div style="font-size: 10px; color: var(--secondary-text); display: flex; justify-content: space-between;">
+                <span>Dry (&lt;30%)</span><span>Moderate</span><span>Wet (&gt;70%)</span>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;">
+                <span>Temperature:</span>
+                <span id="sliderValTemp">31°C</span>
+              </div>
+              <input type="range" id="sliderTemp" min="10" max="50" value="31" style="width: 100%;" oninput="updateSliderLabels()">
+              <div style="font-size: 10px; color: var(--secondary-text); display: flex; justify-content: space-between;">
+                <span>Low (&lt;20)</span><span>Normal</span><span>High (&gt;35)</span>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;">
+                <span>Humidity:</span>
+                <span id="sliderValHum">55%</span>
+              </div>
+              <input type="range" id="sliderHum" min="0" max="100" value="55" style="width: 100%;" oninput="updateSliderLabels()">
+              <div style="font-size: 10px; color: var(--secondary-text); display: flex; justify-content: space-between;">
+                <span>Low (&lt;30%)</span><span>Normal</span><span>High (&gt;70%)</span>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;">
+                <span>Rain Probability:</span>
+                <span id="sliderValRain">10%</span>
+              </div>
+              <input type="range" id="sliderRain" min="0" max="100" value="10" style="width: 100%;" oninput="updateSliderLabels()">
+              <div style="font-size: 10px; color: var(--secondary-text); display: flex; justify-content: space-between;">
+                <span>Low</span><span>Medium</span><span>High (&gt;60%)</span>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;">
+                <span>Expected Rain:</span>
+                <span id="sliderValExpRain">0.0 mm</span>
+              </div>
+              <input type="range" id="sliderExpRain" min="0" max="30" step="0.5" value="0" style="width: 100%;" oninput="updateSliderLabels()">
+              <div style="font-size: 10px; color: var(--secondary-text); display: flex; justify-content: space-between;">
+                <span>None (0)</span><span>Light (1-10)</span><span>Heavy (&gt;10)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fuzzy Evaluation Results Box -->
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-microchip" style="color: var(--ai-purple);"></i> Fuzzy Analysis Output</span>
+              <span class="metric-status-badge badge-medium" id="fuzzyResultBadge">MEDIUM</span>
+            </div>
+
+            <div class="detail-row" style="margin-bottom: 10px;">
+              <span class="detail-label">Defuzzified Score (0–100):</span>
+              <span class="detail-val" id="fuzzyResultScore">58</span>
+            </div>
+            <div class="detail-row" style="margin-bottom: 10px;">
+              <span class="detail-label">Moisture Status (Section 15):</span>
+              <span class="detail-val" id="fuzzyResultMoisture">ENOUGH</span>
+            </div>
+            <div class="detail-row" style="margin-bottom: 10px;">
+              <span class="detail-label">Recommended Duration:</span>
+              <span class="detail-val" id="fuzzyResultDuration">8 minutes</span>
+            </div>
+            <div class="detail-row" style="margin-bottom: 10px;">
+              <span class="detail-label">Priority:</span>
+              <span class="detail-val" id="fuzzyResultPriority">MEDIUM</span>
+            </div>
+            <div class="detail-row" style="margin-bottom: 14px;">
+              <span class="detail-label">Action:</span>
+              <span class="detail-val" id="fuzzyResultAction">PROCEED</span>
+            </div>
+
+            <div class="ai-reason-text" id="fuzzyResultReason">
+              Soil moisture is moderate; light to moderate irrigation recommended to maintain optimal root zone.
+            </div>
+          </div>
+
+          <!-- Active Membership State Indicators (Section 30) -->
+          <div class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-chart-simple" style="color: var(--primary-green);"></i> Fuzzy Membership States</span>
+            </div>
+
+            <!-- Soil Moisture Membership -->
+            <div class="fuzzy-member-bar">
+              <div class="fuzzy-member-label">
+                <span>Soil Moisture: DRY ──────── ENOUGH ──────── WET</span>
+                <span id="fuzzyMemSoilText">ENOUGH</span>
+              </div>
+              <div class="fuzzy-member-track">
+                <div id="fuzzyMemSoilFill" style="width: 50%; background: linear-gradient(90deg, #ef4444, #22c55e, #3b82f6); height: 100%;"></div>
+              </div>
+            </div>
+
+            <!-- Temperature Membership -->
+            <div class="fuzzy-member-bar">
+              <div class="fuzzy-member-label">
+                <span>Temperature: LOW ──────── NORMAL ──────── HIGH</span>
+                <span id="fuzzyMemTempText">HIGH</span>
+              </div>
+              <div class="fuzzy-member-track">
+                <div id="fuzzyMemTempFill" style="width: 70%; background: linear-gradient(90deg, #38bdf8, #22c55e, #ef4444); height: 100%;"></div>
+              </div>
+            </div>
+
+            <!-- Rain Probability Membership -->
+            <div class="fuzzy-member-bar">
+              <div class="fuzzy-member-label">
+                <span>Rain Probability: LOW ──────── MEDIUM ──────── HIGH</span>
+                <span id="fuzzyMemRainText">LOW</span>
+              </div>
+              <div class="fuzzy-member-track">
+                <div id="fuzzyMemRainFill" style="width: 20%; background: linear-gradient(90deg, #22c55e, #f59e0b, #3b82f6); height: 100%;"></div>
+              </div>
+            </div>
+
+            <!-- Output Membership -->
+            <div class="fuzzy-member-bar">
+              <div class="fuzzy-member-label">
+                <span>Irrigation Output: LOW ──────── MEDIUM ──────── HIGH</span>
+                <span id="fuzzyMemOutText">MEDIUM</span>
+              </div>
+              <div class="fuzzy-member-track">
+                <div id="fuzzyMemOutFill" style="width: 58%; background: linear-gradient(90deg, #86efac, #fde047, #fca5a5); height: 100%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12 Mandated Fuzzy Logic Rules Reference (Section 14) -->
+        <div class="card">
+          <div class="card-title">
+            <span><i class="fa-solid fa-list-check" style="color: var(--secondary-text);"></i> Mandated Mamdani Rule Base (Rules 1 to 12)</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rule #</th>
+                <th>Antecedent Conditions (IF)</th>
+                <th>Consequent Output (THEN)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Rule 1</strong></td><td>Soil Moisture is Dry AND Rain Probability is Low</td><td><span class="metric-status-badge badge-high">HIGH</span></td></tr>
+              <tr><td><strong>Rule 2</strong></td><td>Soil Moisture is Dry AND Temp is High AND Humidity is Low AND Rain Prob is Low</td><td><span class="metric-status-badge badge-high">HIGH</span></td></tr>
+              <tr><td><strong>Rule 3</strong></td><td>Soil Moisture is Moderate AND Temp is High AND Rain Prob is Low</td><td><span class="metric-status-badge badge-medium">MEDIUM</span></td></tr>
+              <tr><td><strong>Rule 4</strong></td><td>Soil Moisture is Wet</td><td><span class="metric-status-badge badge-low">LOW</span></td></tr>
+              <tr><td><strong>Rule 5</strong></td><td>Rain Probability is High AND Expected Rainfall is Heavy</td><td><span class="metric-status-badge badge-low">LOW</span></td></tr>
+              <tr><td><strong>Rule 6</strong></td><td>Rain Probability is High AND Expected Rainfall Heavy AND Soil Dry</td><td><span class="metric-status-badge badge-low">LOW (Delay Irrigation)</span></td></tr>
+              <tr><td><strong>Rule 7</strong></td><td>Soil Moisture is Dry AND Rain Probability is Medium</td><td><span class="metric-status-badge badge-medium">MEDIUM</span></td></tr>
+              <tr><td><strong>Rule 8</strong></td><td>Soil Moisture is Moderate AND Rain Probability is Medium</td><td><span class="metric-status-badge badge-low">LOW</span></td></tr>
+              <tr><td><strong>Rule 9</strong></td><td>Rainfall is Heavy</td><td><span class="metric-status-badge badge-low">LOW</span></td></tr>
+              <tr><td><strong>Rule 10</strong></td><td>Temperature is High AND Humidity is Low AND Soil Moisture is Dry</td><td><span class="metric-status-badge badge-high">HIGH</span></td></tr>
+              <tr><td><strong>Rule 11</strong></td><td>Soil Moisture is Wet AND Rain Probability is High</td><td><span class="metric-status-badge badge-low">LOW</span></td></tr>
+              <tr><td><strong>Rule 12</strong></td><td>Soil Moisture Moderate AND Temp Normal AND Humidity Normal AND Rain Low</td><td><span class="metric-status-badge badge-medium">MEDIUM</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 5. IRRIGATION PAGE ================= -->
+      <section class="page-view" id="page-irrigation">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Irrigation Control Center</h2>
+            <p class="page-description">Automated dosing and manual solenoid pump control with safety interlocks</p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <span class="status-pill status-connected"><i class="fa-solid fa-shield"></i> Tank Safety Active</span>
+          </div>
+        </div>
+
+        <!-- Water Tank Safety Alert Notice (Section 18) -->
+        <div class="advisory-banner alert-warning" id="tankSafetyWarning" style="display: none;">
+          <i class="fa-solid fa-triangle-exclamation" style="font-size: 20px; color: var(--warning-orange);"></i>
+          <div>
+            <strong>LOW WATER LEVEL WARNING</strong>
+            <p style="font-size: 12px; margin-top: 2px;">Reservoir tank level is below 20%. Automatic pump activation is safety locked to prevent cavitation damage.</p>
+          </div>
+        </div>
+
+        <!-- 3 Crop Zones Container (Section 4 & 19) -->
+        <div class="zones-container" id="irrigationZonesContainer">
+          <!-- Dynamically populated with Zone 01 Tomato, Zone 02 Veg, Zone 03 Chilli -->
+        </div>
+      </section>
+
+      <!-- ================= 6. ZONES PAGE ================= -->
+      <section class="page-view" id="page-zones">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Zone & Crop Configuration</h2>
+            <p class="page-description">Agricultural parameters, crop rooting profiles, and soil targets</p>
+          </div>
+        </div>
+
+        <div class="zones-container" id="zonesProfilesContainer">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- ================= 7. ANALYTICS PAGE ================= -->
+      <section class="page-view" id="page-analytics">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Historical Analytics & Trends</h2>
+            <p class="page-description">Charts generated from MongoDB Atlas time-series collections</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-outline btn-sm active" onclick="setChartFilter('today', this)">Today</button>
+            <button class="btn btn-outline btn-sm" onclick="setChartFilter('7days', this)">7 Days</button>
+            <button class="btn btn-outline btn-sm" onclick="setChartFilter('30days', this)">30 Days</button>
+          </div>
+        </div>
+
+        <!-- Water Conservation & Usage Metrics (Section 32) -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Water Used Today</span>
+            <div class="metric-value-box"><span class="metric-value" id="statsUsedToday">185.0</span> <span class="metric-unit">L</span></div>
+            <span class="metric-status-badge badge-normal">Metered</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Water Used This Week</span>
+            <div class="metric-value-box"><span class="metric-value" id="statsUsedWeek">1,240</span> <span class="metric-unit">L</span></div>
+            <span class="metric-status-badge badge-normal">Metered</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Water Used This Month</span>
+            <div class="metric-value-box"><span class="metric-value" id="statsUsedMonth">4,960</span> <span class="metric-unit">L</span></div>
+            <span class="metric-status-badge badge-normal">Metered</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Est. Water Saved</span>
+            <div class="metric-value-box"><span class="metric-value" id="statsSaved">420.0</span> <span class="metric-unit">L</span></div>
+            <!-- Section 32: Clearly show ESTIMATED -->
+            <span class="metric-status-badge badge-good">ESTIMATED</span>
+          </div>
+        </div>
+
+        <!-- Charts Grid (Section 31) -->
+        <div class="two-col-grid">
+          <!-- Soil Moisture Over Time -->
+          <div class="card">
+            <div class="card-title">Soil Moisture Over Time (%)</div>
+            <canvas id="chartMoisture" height="180"></canvas>
+          </div>
+
+          <!-- Temperature & Humidity Over Time -->
+          <div class="card">
+            <div class="card-title">Temperature (°C) & Humidity (%)</div>
+            <canvas id="chartTempHum" height="180"></canvas>
+          </div>
+
+          <!-- Rain Probability & Rainfall -->
+          <div class="card">
+            <div class="card-title">Rain Probability (%) & Expected Rain (mm)</div>
+            <canvas id="chartRain" height="180"></canvas>
+          </div>
+
+          <!-- Fuzzy Score & Water Tank -->
+          <div class="card">
+            <div class="card-title">Water Tank Level (%) & Fuzzy Score</div>
+            <canvas id="chartTankScore" height="180"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 8. ALERTS PAGE ================= -->
+      <section class="page-view" id="page-alerts">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">System Alerts & Notifications</h2>
+            <p class="page-description">Automated telemetry thresholds and safety alerts from MongoDB Atlas</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="fetchAlerts()"><i class="fa-solid fa-rotate"></i> Refresh Alerts</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Active & Historical System Alerts</div>
+          <div id="alertsListContainer">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 9. SETTINGS PAGE ================= -->
+      <section class="page-view" id="page-settings">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">System Settings & Cloud Connectivity</h2>
+            <p class="page-description">Configure MongoDB Atlas AWS cluster, weather API keys, and safety thresholds</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">MongoDB Atlas Cloud (AWS Hosted)</div>
+          <p style="font-size: 13px; color: var(--secondary-text); margin-bottom: 14px;">
+            Connection string is managed securely in <code>.env</code> file via <code>MONGODB_URI</code>. Live status is tested via authenticated ping.
+          </p>
+          <div class="detail-row" style="margin-bottom: 12px;">
+            <span class="detail-label">Atlas Cloud Status:</span>
+            <span class="detail-val" id="settingsDbStatus">Disconnected</span>
+          </div>
+          <div class="detail-row" style="margin-bottom: 12px;">
+            <span class="detail-label">Database Name:</span>
+            <span class="detail-val">smart_irrigation</span>
+          </div>
+          <div class="detail-row" style="margin-bottom: 16px;">
+            <span class="detail-label">Hosting Provider:</span>
+            <span class="detail-val">AWS (Amazon Web Services)</span>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="checkDatabaseStatus()"><i class="fa-solid fa-plug"></i> Test MongoDB Atlas Connection</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">System Parameters & Thresholds</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+            <div>
+              <label style="font-size: 12px; font-weight: 600;">Critical Water Tank Cutoff (%)</label>
+              <input type="number" value="20" disabled style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #f8fafc;">
+              <span style="font-size: 11px; color: var(--secondary-text);">Safety rule: Auto irrigation blocks below 20%</span>
+            </div>
+            <div>
+              <label style="font-size: 12px; font-weight: 600;">Dry Soil Threshold (%)</label>
+              <input type="number" value="35" disabled style="width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: #f8fafc;">
+              <span style="font-size: 11px; color: var(--secondary-text);">Moisture status &lt;35% = DRY</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 10. ABOUT PAGE ================= -->
+      <section class="page-view" id="page-about">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">About SmartGrow Platform</h2>
+            <p class="page-description">Autonomous Precision Irrigation System Documentation & Architecture</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">System Architecture</div>
+          <p style="font-size: 14px; color: var(--secondary-text); margin-bottom: 12px;">
+            <strong>SMARTGROW</strong> integrates physical IoT edge telemetries, real-time cloud weather forecasts, and Mamdani fuzzy logic to deliver dynamic irrigation decisions:
+          </p>
+          <ul style="font-size: 13px; color: var(--secondary-text); margin-left: 20px; line-height: 1.8;">
+            <li><strong>IoT Sensors:</strong> Capacitive Soil Moisture, DHT22 Temperature & Humidity, Optical Rain Detection, HC-SR04 Water Tank Level, BH1750 Ambient Light.</li>
+            <li><strong>Cloud Database:</strong> MongoDB Atlas deployed on AWS hosting 8 indexed collections (sensors, weather, fuzzy_decisions, irrigation, zones, alerts, users, system_logs).</li>
+            <li><strong>Weather Engine:</strong> OpenWeatherMap 5-day / 3-hour precipitation forecast API with 30-minute caching.</li>
+            <li><strong>AI Core:</strong> Real fuzzy logic using <code>scikit-fuzzy</code> with 5 input antecedents, 12+ Mamdani inference rules, centroid defuzzification, and 0–100 scoring.</li>
+            <li><strong>Safety Interlocks:</strong> Hardware pump cavitation prevention (&lt;20% water cutoff) and predictive rain delay override.</li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
